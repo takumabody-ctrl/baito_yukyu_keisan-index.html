@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="バイトの有給休暇、何日もらえる？金額にしたらいくら？申請書テンプレも自動生成。労働基準法に基づく正確な計算。">
+<meta property="og:title" content="バイト 有給休暇 自動計算ツール｜発生日・残日数・申請書テンプレ">
+<meta property="og:description" content="勤続期間と週勤務日数で、有給日数・金額・申請書を一発出力">
+<meta property="og:type" content="website">
+<title>バイト有給休暇 自動計算ツール｜発生日・残日数・金額換算・申請書テンプレ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Noto+Serif+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #14141a;
+  --card: #1a1a22;
+  --card-hover: #22222c;
+  --card-border: #2a2a35;
+  --lime: #84cc16;
+  --lime-light: #a3e635;
+  --lime-dark: #65a30d;
+  --gold: #ffd54a;
+  --gold-dark: #c8a02d;
+  --text: #f0f0f0;
+  --text-dim: #a0a0a8;
+  --muted: #6a6a72;
+  --green: #4ade80;
+  --yellow: #facc15;
+  --red: #ef4444;
+  --paper: #fdfcf3;
+  --paper-text: #1a1a1a;
+  --paper-line: #999;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  font-family: 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: radial-gradient(ellipse at top, #0d1a0a 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  padding: 16px;
+  padding-bottom: 80px;
+}
+
+.container {
+  max-width: 580px;
+  margin: 0 auto;
+}
+
+/* Header */
+header {
+  text-align: center;
+  padding: 32px 8px 24px;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--lime) 0%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+header .subtitle {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+header .badge-paid {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #000;
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+
+/* Card */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.card h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card h2 .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, var(--lime), var(--lime-dark));
+  color: white;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+label.field { display: block; margin-bottom: 14px; }
+label.field .lbl {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+input[type="number"], input[type="text"], input[type="date"] {
+  width: 100%;
+  padding: 13px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 3px rgba(132,204,22,0.18);
+}
+
+input::placeholder { color: var(--muted); }
+
+/* Day selector buttons */
+.day-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.day-btn {
+  padding: 12px 0;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.day-btn.active {
+  background: linear-gradient(135deg, var(--lime), var(--lime-dark));
+  border-color: var(--lime);
+  color: white;
+  box-shadow: 0 2px 8px rgba(132,204,22,0.3);
+}
+
+/* Wage tag row */
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.tag-btn {
+  padding: 8px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tag-btn.active {
+  background: linear-gradient(135deg, var(--lime), var(--lime-dark));
+  border-color: var(--lime);
+  color: white;
+}
+
+.custom-wage-wrap { display: none; margin-top: 8px; }
+.custom-wage-wrap.show { display: block; }
+
+/* Status card */
+.status-main {
+  background: linear-gradient(135deg, #0d1a0a 0%, #1a2a14 100%);
+  border: 2px solid var(--lime);
+  border-radius: 14px;
+  padding: 24px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 24px rgba(132,204,22,0.2);
+}
+
+.status-main .label-line {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.status-main .duration {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--gold);
+  font-feature-settings: "tnum";
+  margin-bottom: 12px;
+}
+
+.status-main .verdict {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 12px;
+  padding: 12px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 8px;
+}
+
+.status-main .verdict.granted { color: var(--lime-light); }
+.status-main .verdict.pending { color: var(--gold); }
+
+.progress-track {
+  height: 12px;
+  background: var(--bg2);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--lime), var(--lime-light));
+  border-radius: 6px;
+  transition: width 0.6s ease;
+  box-shadow: 0 0 12px rgba(132,204,22,0.4);
+}
+
+/* Detail grid */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat-box {
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.stat-box.large {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #1a2a0a 0%, #0d1a05 100%);
+  border-color: var(--lime);
+}
+
+.stat-box .num {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--gold);
+  line-height: 1.2;
+  font-feature-settings: "tnum";
+}
+
+.stat-box.large .num {
+  font-size: clamp(2.2rem, 9vw, 3rem);
+  color: var(--lime-light);
+  text-shadow: 0 0 16px rgba(132,204,22,0.4);
+}
+
+.stat-box .lbl {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.money-line {
+  background: rgba(255,213,74,0.1);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  font-size: 0.95rem;
+  color: var(--gold);
+  font-weight: 700;
+  text-align: center;
+}
+
+.expire-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--bg2);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-top: 8px;
+}
+
+.expire-line.warn { background: rgba(239,68,68,0.15); border: 1px solid var(--red); }
+.expire-line.warn .expire-days { color: var(--red); animation: blink 1.2s ease-in-out infinite; }
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.expire-line .label { color: var(--text-dim); }
+.expire-line .value { color: var(--text); font-weight: 700; }
+.expire-line .expire-days { font-weight: 900; color: var(--gold); }
+
+/* Schedule (timeline) */
+.timeline {
+  margin-top: 6px;
+}
+
+.timeline-item {
+  background: var(--bg2);
+  border-left: 3px solid var(--lime);
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border-radius: 0 8px 8px 0;
+}
+
+.timeline-item .date {
+  font-size: 0.85rem;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.timeline-item .add {
+  font-size: 0.95rem;
+  color: var(--lime-light);
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+/* Reaction banner */
+.reaction-banner {
+  background: linear-gradient(135deg, #2a1a05 0%, #1a0a05 100%);
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0;
+  text-align: center;
+  font-weight: 900;
+  font-size: 1rem;
+  color: var(--gold);
+}
+
+.reaction-banner.danger {
+  background: linear-gradient(135deg, #2a0a0a 0%, #1a0505 100%);
+  border-color: var(--red);
+  color: var(--red);
+  text-shadow: 0 0 12px rgba(239,68,68,0.4);
+}
+
+.reaction-banner.success {
+  background: linear-gradient(135deg, #0d1a0a 0%, #051a05 100%);
+  border-color: var(--lime);
+  color: var(--lime-light);
+}
+
+/* Paper form */
+.paper-form {
+  background: var(--paper);
+  color: var(--paper-text);
+  padding: 24px 20px;
+  border-radius: 4px;
+  font-family: 'Noto Serif JP', 'Yu Mincho', serif;
+  line-height: 2;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  margin-top: 8px;
+  position: relative;
+  font-size: 0.9rem;
+}
+
+.paper-form .form-title {
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 900;
+  margin-bottom: 16px;
+  letter-spacing: 0.3em;
+  border-bottom: 2px solid var(--paper-text);
+  padding-bottom: 8px;
+}
+
+.paper-form .form-row {
+  display: flex;
+  align-items: baseline;
+  margin: 8px 0;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.paper-form .form-label {
+  font-weight: 700;
+  white-space: nowrap;
+  min-width: 80px;
+}
+
+.paper-form input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--paper-line);
+  color: var(--paper-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 2px 8px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.paper-form input:focus {
+  outline: none;
+  border-bottom: 2px solid var(--lime-dark);
+  box-shadow: none;
+}
+
+.paper-form .form-fixed {
+  background: transparent;
+  border-bottom: 1px solid var(--paper-line);
+  padding: 2px 8px;
+  flex: 1;
+  font-size: 0.95rem;
+  color: var(--paper-text);
+}
+
+.paper-form .form-statement {
+  margin: 14px 0 8px;
+  font-size: 0.9rem;
+}
+
+.paper-form .form-confirm {
+  border-top: 1px dashed #888;
+  padding-top: 12px;
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.paper-form .form-confirm .label-confirm {
+  font-size: 0.85rem;
+}
+
+.paper-form .form-confirm .confirm-line {
+  display: inline-block;
+  width: 120px;
+  border-bottom: 1px solid var(--paper-line);
+  height: 1.5em;
+}
+
+/* Buttons */
+.copy-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--lime), var(--lime-dark));
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: inherit;
+  margin-top: 12px;
+  box-shadow: 0 4px 12px rgba(132,204,22,0.3);
+  transition: transform 0.1s;
+}
+
+.copy-btn:active { transform: scale(0.98); }
+
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.share-btn {
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.share-btn:active { transform: scale(0.98); }
+.share-btn.copy { border-color: var(--gold); color: var(--gold); }
+.share-btn.x { background: #000; border-color: #fff; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--gold);
+  color: #1a1a1a;
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: all 0.3s ease;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+}
+
+/* Footer */
+footer {
+  margin-top: 32px;
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+footer .quote {
+  font-size: 0.88rem;
+  color: var(--lime-light);
+  font-style: italic;
+  margin-bottom: 12px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+}
+
+footer .disclaimer {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 12px;
+  line-height: 1.6;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <span class="badge-paid">PREMIUM ¥500</span>
+    <h1>📋 バイト有給休暇<br>自動計算ツール</h1>
+    <p class="subtitle">発生日・残日数・金額換算・申請書テンプレを一発出力</p>
+  </header>
+
+  <!-- Input -->
+  <div class="card">
+    <h2><span class="step-num">1</span>基本情報</h2>
+
+    <label class="field">
+      <span class="lbl">📅 雇用開始日</span>
+      <input type="date" id="hireDate">
+    </label>
+
+    <label class="field">
+      <span class="lbl">📆 週の勤務日数</span>
+      <div class="day-row" id="dayRow">
+        <button type="button" class="day-btn" data-d="1">週1日</button>
+        <button type="button" class="day-btn" data-d="2">週2日</button>
+        <button type="button" class="day-btn" data-d="3">週3日</button>
+        <button type="button" class="day-btn" data-d="4">週4日</button>
+        <button type="button" class="day-btn active" data-d="5">週5日+</button>
+      </div>
+    </label>
+
+    <label class="field">
+      <span class="lbl">⏰ 1日の勤務時間（週30時間判定用）</span>
+      <input type="number" id="hoursPerDay" placeholder="例: 8" min="0.5" max="24" step="0.5" value="8" inputmode="decimal">
+    </label>
+
+    <label class="field">
+      <span class="lbl">💴 時給（任意・金額換算用）</span>
+      <div class="tag-row" id="wageTags">
+        <button type="button" class="tag-btn" data-w="1100">¥1,100</button>
+        <button type="button" class="tag-btn" data-w="1150">¥1,150</button>
+        <button type="button" class="tag-btn" data-w="1200">¥1,200</button>
+        <button type="button" class="tag-btn" data-w="1300">¥1,300</button>
+        <button type="button" class="tag-btn" data-w="1500">¥1,500</button>
+        <button type="button" class="tag-btn" data-w="custom">✏️ カスタム</button>
+      </div>
+      <div class="custom-wage-wrap" id="customWageWrap">
+        <input type="number" id="customWage" placeholder="例: 1250" min="100" max="100000" inputmode="numeric">
+      </div>
+    </label>
+
+    <label class="field" style="margin-bottom: 0;">
+      <span class="lbl">✅ 取得済み有給日数（任意）</span>
+      <input type="number" id="takenDays" placeholder="例: 3" min="0" max="100" value="0" inputmode="numeric">
+    </label>
+  </div>
+
+  <!-- Output area -->
+  <div id="output"></div>
+
+  <!-- Share -->
+  <div class="share-row" id="shareRow" style="display:none;">
+    <button class="share-btn copy" id="copyResultBtn">📋 結果コピー</button>
+    <button class="share-btn x" id="xBtn">𝕏 でシェア</button>
+  </div>
+
+  <footer>
+    <div class="quote">
+      バイトでも有給は取れます。<br>「知らないと損」を、もう終わりにしよう。
+    </div>
+    <div class="disclaimer">
+      ※ 有給休暇の付与日数は労働基準法第39条に基づく概算です。<br>
+      正確な日数は勤務先の就業規則および雇用契約をご確認ください。<br>
+      週の勤務日数が変動する場合は、実態に近い日数で入力してください。<br>
+      金額換算は時給×1日の勤務時間で算出。実際の支給額と異なる場合があります。
+    </div>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast">コピーしました！</div>
+
+<script>
+'use strict';
+
+// ===== Paid leave grant tables =====
+// Index: 0=6m, 1=1.5y, 2=2.5y, 3=3.5y, 4=4.5y, 5=5.5y, 6=6.5y+
+const TABLES = {
+  full: [10, 11, 12, 14, 16, 18, 20], // 週5日以上 or 週30時間以上
+  d4:   [7,  8,  9,  10, 12, 13, 15], // 週4日
+  d3:   [5,  6,  6,  8,  9,  10, 11], // 週3日
+  d2:   [3,  4,  4,  5,  6,  6,  7],  // 週2日
+  d1:   [1,  2,  2,  2,  3,  3,  3],  // 週1日
+};
+
+// State
+const state = {
+  hireDate: null,
+  weekDays: 5,
+  hoursPerDay: 8,
+  wage: 0,
+  takenDays: 0,
+};
+
+const $ = id => document.getElementById(id);
+
+// ===== Date utilities =====
+function parseInputDate(s) {
+  if (!s) return null;
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function addMonths(date, months) {
+  const d = new Date(date);
+  const targetMonth = d.getMonth() + months;
+  const expectedMonth = ((targetMonth % 12) + 12) % 12;
+  d.setMonth(targetMonth);
+  if (d.getMonth() !== expectedMonth) {
+    d.setDate(0); // 月末を超えた場合は前月末に揃える
+  }
+  return d;
+}
+
+function addYears(date, years) {
+  return addMonths(date, years * 12);
+}
+
+function diffDays(a, b) {
+  const ms = b.getTime() - a.getTime();
+  return Math.floor(ms / 86400000);
+}
+
+function diffYMD(start, end) {
+  let y = end.getFullYear() - start.getFullYear();
+  let m = end.getMonth() - start.getMonth();
+  let d = end.getDate() - start.getDate();
+  if (d < 0) {
+    m--;
+    const lastDay = new Date(end.getFullYear(), end.getMonth(), 0).getDate();
+    d += lastDay;
+  }
+  if (m < 0) { y--; m += 12; }
+  return { years: y, months: m, days: d };
+}
+
+function fmtDate(d) {
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+}
+
+function fmtDateShort(d) {
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// ===== Calculation core =====
+function getTier(weekDays, hoursPerDay) {
+  const weeklyHours = weekDays * hoursPerDay;
+  if (weekDays >= 5 || weeklyHours >= 30) return 'full';
+  if (weekDays === 4) return 'd4';
+  if (weekDays === 3) return 'd3';
+  if (weekDays === 2) return 'd2';
+  return 'd1';
+}
+
+function tierLabel(tier) {
+  return ({
+    full: '通常（週5日以上 or 週30時間以上）',
+    d4: '週4日勤務',
+    d3: '週3日勤務',
+    d2: '週2日勤務',
+    d1: '週1日勤務',
+  })[tier];
+}
+
+// 全付与履歴を計算（hireDate以降、todayまでに付与された分）
+function computeGrants(hireDate, today, tier) {
+  const result = {
+    grants: [],            // [{date, days, expires}]
+    nextGrant: null,       // {date, days}
+    afterNextGrant: null,
+  };
+  const firstGrantDate = addMonths(hireDate, 6);
+  const table = TABLES[tier];
+
+  // 付与済み
+  let date = firstGrantDate;
+  let idx = 0;
+  while (date <= today) {
+    const days = table[Math.min(idx, 6)];
+    result.grants.push({
+      date: new Date(date),
+      days,
+      expires: addYears(date, 2),
+    });
+    idx++;
+    date = addYears(firstGrantDate, idx);
+  }
+
+  // 未来分（次・次々回）
+  if (idx < 100) {
+    const nextDate = addYears(firstGrantDate, idx);
+    result.nextGrant = { date: nextDate, days: table[Math.min(idx, 6)] };
+    const after = addYears(firstGrantDate, idx + 1);
+    result.afterNextGrant = { date: after, days: table[Math.min(idx + 1, 6)] };
+  }
+
+  return result;
+}
+
+// 有効な付与（消滅していない）の合計
+function activeSummary(grants, today, taken) {
+  const active = grants.filter(g => g.expires > today);
+  const totalGranted = active.reduce((s, g) => s + g.days, 0);
+  const remaining = Math.max(0, totalGranted - taken);
+  // 一番早く消滅する付与
+  const earliest = active.length > 0
+    ? active.reduce((min, g) => g.expires < min.expires ? g : min, active[0])
+    : null;
+  return { active, totalGranted, remaining, earliestExpires: earliest ? earliest.expires : null };
+}
+
+// ===== Rendering =====
+function update() {
+  const out = $('output');
+  out.innerHTML = '';
+
+  if (!state.hireDate) {
+    out.innerHTML = '<div class="card"><div class="empty-state">📅 雇用開始日を入力すると<br>結果が表示されます</div></div>';
+    $('shareRow').style.display = 'none';
+    return;
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const hire = state.hireDate;
+  const tier = getTier(state.weekDays, state.hoursPerDay);
+
+  if (hire > today) {
+    out.innerHTML = '<div class="card"><div class="empty-state">⚠️ 雇用開始日が未来になっています<br>正しい日付を入力してください</div></div>';
+    return;
+  }
+
+  const ymd = diffYMD(hire, today);
+  const sixMonthDate = addMonths(hire, 6);
+  const isGranted = today >= sixMonthDate;
+
+  // ===== 1. Status =====
+  let statusCard = `
+    <div class="status-main">
+      <div class="label-line">📊 勤続期間</div>
+      <div class="duration">${ymd.years}年 ${ymd.months}ヶ月 ${ymd.days}日</div>
+      <div class="label-line">勤務形態: ${tierLabel(tier)}</div>
+  `;
+  if (!isGranted) {
+    const daysLeft = diffDays(today, sixMonthDate);
+    const totalDaysToSixMonths = diffDays(hire, sixMonthDate);
+    const elapsed = totalDaysToSixMonths - daysLeft;
+    const pct = Math.min(100, Math.max(0, (elapsed / totalDaysToSixMonths) * 100));
+    statusCard += `
+      <div class="verdict pending">⏳ あと ${daysLeft} 日 で有給が発生します</div>
+      <div style="margin-top:8px;font-size:0.78rem;color:var(--text-dim);">発生予定日: ${fmtDate(sixMonthDate)}</div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+    `;
+  } else {
+    statusCard += `<div class="verdict granted">✅ 有給が発生しています</div>`;
+  }
+  statusCard += '</div>';
+  out.insertAdjacentHTML('beforeend', statusCard);
+
+  // ===== 2. Detail =====
+  const grantInfo = computeGrants(hire, today, tier);
+  const summary = activeSummary(grantInfo.grants, today, state.takenDays);
+
+  // 金額換算
+  const moneyValue = summary.remaining * state.hoursPerDay * state.wage;
+
+  if (isGranted) {
+    let detailHTML = `
+      <div class="card">
+        <h2>🌿 有給の詳細</h2>
+        <div class="detail-grid">
+          <div class="stat-box"><div class="num">${summary.totalGranted}日</div><div class="lbl">付与日数（有効分合計）</div></div>
+          <div class="stat-box"><div class="num">${state.takenDays}日</div><div class="lbl">取得済み</div></div>
+          <div class="stat-box large"><div class="num">${summary.remaining}日</div><div class="lbl">🌟 残り有給日数</div></div>
+        </div>
+    `;
+    if (state.wage > 0 && summary.remaining > 0) {
+      detailHTML += `
+        <div class="money-line">
+          💴 金銭換算: <strong>¥${moneyValue.toLocaleString()}</strong><br>
+          <span style="font-size:0.8rem;color:var(--text-dim);font-weight:400;">この有給を使わないと ¥${moneyValue.toLocaleString()} を捨てることになります</span>
+        </div>
+      `;
+    }
+    if (summary.earliestExpires) {
+      const expDays = diffDays(today, summary.earliestExpires);
+      const isWarn = expDays <= 30;
+      detailHTML += `
+        <div class="expire-line ${isWarn ? 'warn' : ''}">
+          <span class="label">⏰ 一番早い消滅期限:</span>
+          <div style="text-align:right;">
+            <div class="value">${fmtDate(summary.earliestExpires)}</div>
+            <div class="expire-days">残り ${expDays} 日</div>
+          </div>
+        </div>
+      `;
+    }
+    detailHTML += '</div>';
+    out.insertAdjacentHTML('beforeend', detailHTML);
+
+    // ===== 3. Reaction banner =====
+    let reaction = '', cls = '';
+    if (state.wage > 0) {
+      if (moneyValue >= 30000) { reaction = `💀 ¥${moneyValue.toLocaleString()} が消滅しようとしています。今すぐ申請を！`; cls = 'danger'; }
+      else if (moneyValue >= 5000) { reaction = `😱 ¥${moneyValue.toLocaleString()} 分の有給が眠っています。使わないと損です`; cls = ''; }
+      else if (moneyValue > 0) { reaction = `💸 使わないと ¥${moneyValue.toLocaleString()} が消えます`; cls = ''; }
+    } else if (summary.remaining > 0) {
+      reaction = `✨ 残り ${summary.remaining}日 の有給があります。時給を入力すると金額換算できます`;
+      cls = 'success';
+    } else {
+      reaction = `🎉 有給は全消化済みです。お疲れ様でした！`;
+      cls = 'success';
+    }
+    if (reaction) {
+      out.insertAdjacentHTML('beforeend', `<div class="reaction-banner ${cls}">${reaction}</div>`);
+    }
+  } else {
+    // 未発生の場合の予告
+    out.insertAdjacentHTML('beforeend', `
+      <div class="card">
+        <h2>🌿 発生予定の有給</h2>
+        <div class="detail-grid">
+          <div class="stat-box large"><div class="num">${TABLES[tier][0]}日</div><div class="lbl">${fmtDate(sixMonthDate)}に付与予定</div></div>
+        </div>
+        <div class="money-line">
+          現時点で取得できる有給はまだありません。<br>あと少しで発生します！
+        </div>
+      </div>
+    `);
+  }
+
+  // ===== 4. Schedule =====
+  if (grantInfo.nextGrant || grantInfo.afterNextGrant) {
+    let timelineHTML = '<div class="card"><h2>📅 次回以降の付与スケジュール</h2><div class="timeline">';
+    if (grantInfo.nextGrant && grantInfo.nextGrant.date > today) {
+      const daysTo = diffDays(today, grantInfo.nextGrant.date);
+      timelineHTML += `
+        <div class="timeline-item">
+          <div class="date">${fmtDate(grantInfo.nextGrant.date)}（あと${daysTo}日）</div>
+          <div class="add">＋ ${grantInfo.nextGrant.days}日 付与</div>
+        </div>
+      `;
+    }
+    if (grantInfo.afterNextGrant) {
+      timelineHTML += `
+        <div class="timeline-item">
+          <div class="date">${fmtDate(grantInfo.afterNextGrant.date)}</div>
+          <div class="add">＋ ${grantInfo.afterNextGrant.days}日 付与</div>
+        </div>
+      `;
+    }
+    timelineHTML += '</div></div>';
+    out.insertAdjacentHTML('beforeend', timelineHTML);
+  }
+
+  // ===== 5. Application form template =====
+  if (isGranted && summary.remaining > 0) {
+    const todayStr = fmtDate(today);
+    out.insertAdjacentHTML('beforeend', `
+      <div class="card">
+        <h2>📝 有給申請書テンプレ</h2>
+        <p style="font-size:0.8rem;color:var(--text-dim);margin-bottom:8px;">編集してそのままコピー → 印刷 or メール送信できます</p>
+        <div class="paper-form" id="paperForm">
+          <div class="form-title">有 給 休 暇 申 請 書</div>
+
+          <div class="form-row">
+            <span class="form-label">申請日：</span>
+            <span class="form-fixed">${todayStr}</span>
+          </div>
+          <div class="form-row">
+            <span class="form-label">氏　名：</span>
+            <input type="text" id="formName" placeholder="山田 太郎">
+          </div>
+          <div class="form-row">
+            <span class="form-label">所　属：</span>
+            <input type="text" id="formDept" placeholder="〇〇店 / 〇〇部">
+          </div>
+          <div class="form-row">
+            <span class="form-label">取得希望日：</span>
+            <input type="text" id="formTakeDate" placeholder="2026年〇月〇日">
+          </div>
+          <div class="form-row">
+            <span class="form-label">取得日数：</span>
+            <input type="text" id="formTakeDays" placeholder="1" style="max-width:80px;">
+            <span>日</span>
+          </div>
+          <div class="form-row">
+            <span class="form-label">理　由：</span>
+            <input type="text" id="formReason" value="私用のため">
+          </div>
+
+          <div class="form-statement">
+            上記の通り、有給休暇の取得を申請いたします。
+          </div>
+
+          <div class="form-confirm">
+            <span class="label-confirm">担当者確認欄：</span>
+            <span class="confirm-line"></span>
+          </div>
+        </div>
+        <button class="copy-btn" id="copyFormBtn">📋 申請書をコピー</button>
+      </div>
+    `);
+    $('copyFormBtn').addEventListener('click', copyApplicationForm);
+  }
+
+  // Show share row
+  $('shareRow').style.display = 'grid';
+}
+
+function copyApplicationForm() {
+  const today = new Date();
+  const todayStr = fmtDate(today);
+  const name = ($('formName').value || '＿＿＿＿＿').trim();
+  const dept = ($('formDept').value || '＿＿＿＿＿').trim();
+  const takeDate = ($('formTakeDate').value || '＿＿＿＿＿').trim();
+  const takeDays = ($('formTakeDays').value || '＿').trim();
+  const reason = ($('formReason').value || '私用のため').trim();
+
+  const text = `有給休暇 申請書
+
+申請日：${todayStr}
+
+氏　名：${name}
+所　属：${dept}
+取得希望日：${takeDate}
+取得日数：${takeDays}日
+理　由：${reason}
+
+上記の通り、有給休暇の取得を申請いたします。
+
+担当者確認欄：____________________`;
+
+  copyText(text, '📋 申請書をコピーしました！');
+}
+
+// ===== Share =====
+function buildShareText() {
+  if (!state.hireDate) return '';
+  const today = new Date();
+  const tier = getTier(state.weekDays, state.hoursPerDay);
+  const grantInfo = computeGrants(state.hireDate, today, tier);
+  const summary = activeSummary(grantInfo.grants, today, state.takenDays);
+  const sixMonthDate = addMonths(state.hireDate, 6);
+  const isGranted = today >= sixMonthDate;
+
+  if (!isGranted) {
+    const daysLeft = diffDays(today, sixMonthDate);
+    return `バイト始めて、有給発生まであと${daysLeft}日らしい📅
+ちなみに ${TABLES[tier][0]}日 もらえるみたい
+意外と知らないこの仕組み…
+
+#バイト有給 #有給休暇
+
+↓自分でも計算できる無料ツール
+https://example.com/`;
+  }
+
+  const moneyLine = state.wage > 0 && summary.remaining > 0
+    ? `\n金額にすると ¥${(summary.remaining * state.hoursPerDay * state.wage).toLocaleString()} 分😱`
+    : '';
+
+  return `バイトの有給、${summary.remaining}日 残ってることが判明💼${moneyLine}
+取らないと消えるらしい…
+知らなかった、マジで。
+
+#バイト有給 #有給消化 #バイト
+
+↓自分でも計算できるツール
+https://example.com/`;
+}
+
+async function copyText(text, msg = '📋 コピーしました！') {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(msg);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(msg); }
+    catch (err) { showToast('コピーに失敗。手動で選択してください'); }
+    document.body.removeChild(ta);
+  }
+}
+
+$('copyResultBtn').addEventListener('click', () => {
+  const text = buildShareText();
+  if (!text) { showToast('まず雇用開始日を入力してください'); return; }
+  copyText(text);
+});
+
+$('xBtn').addEventListener('click', () => {
+  const text = buildShareText();
+  if (!text) { showToast('まず雇用開始日を入力してください'); return; }
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank', 'noopener');
+});
+
+// ===== Input handlers =====
+$('hireDate').addEventListener('input', e => {
+  state.hireDate = parseInputDate(e.target.value);
+  update();
+});
+
+$('hoursPerDay').addEventListener('input', e => {
+  state.hoursPerDay = parseFloat(e.target.value) || 0;
+  update();
+});
+
+$('takenDays').addEventListener('input', e => {
+  state.takenDays = parseInt(e.target.value, 10) || 0;
+  update();
+});
+
+document.querySelectorAll('#dayRow .day-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#dayRow .day-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.weekDays = parseInt(btn.dataset.d, 10);
+    update();
+  });
+});
+
+document.querySelectorAll('#wageTags .tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#wageTags .tag-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (btn.dataset.w === 'custom') {
+      $('customWageWrap').classList.add('show');
+      $('customWage').focus();
+      state.wage = parseInt($('customWage').value, 10) || 0;
+    } else {
+      $('customWageWrap').classList.remove('show');
+      state.wage = parseInt(btn.dataset.w, 10);
+    }
+    update();
+  });
+});
+
+$('customWage').addEventListener('input', e => {
+  state.wage = parseInt(e.target.value, 10) || 0;
+  update();
+});
+
+// ===== Toast =====
+let toastTimer;
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Initial render
+update();
+
+</script>
+
+</body>
+</html>
